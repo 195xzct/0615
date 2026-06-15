@@ -1,0 +1,2039 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>养老服务小程序原型</title>
+  <style>
+    :root {
+      --green: #45c48b;
+      --green-dark: #20a06b;
+      --mint: #eaf8f0;
+      --blue: #43a8f2;
+      --purple: #9b6df2;
+      --orange: #f2a93f;
+      --red: #ff5c38;
+      --ink: #18232c;
+      --muted: #8b969f;
+      --line: #edf0f2;
+      --bg: #f5f7f6;
+      --card: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      color: var(--ink);
+      background: linear-gradient(145deg, #effaf4, #f8fbf9 50%, #eef7ff);
+    }
+
+    .stage {
+      width: min(100%, 940px);
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) minmax(280px, 410px);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .phone {
+      width: 430px;
+      max-width: 100%;
+      aspect-ratio: 430 / 932;
+      border: 10px solid #101010;
+      border-radius: 42px;
+      overflow: hidden;
+      background: var(--bg);
+      box-shadow: 0 30px 70px rgba(24, 50, 42, .23);
+      position: relative;
+    }
+
+    .screen { height: 100%; position: relative; overflow: hidden; background: var(--bg); }
+    .status {
+      height: 48px;
+      padding: 14px 22px 0;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 900;
+      font-size: 18px;
+      position: relative;
+      z-index: 30;
+    }
+    .island {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 126px;
+      height: 34px;
+      border-radius: 22px;
+      background: #050505;
+    }
+    .icons { font-size: 12px; display: flex; gap: 5px; align-items: center; }
+    .battery { background: #30d65f; color: #fff; border-radius: 6px; padding: 1px 5px; }
+
+    .page {
+      display: none;
+      height: calc(100% - 48px);
+      overflow-y: auto;
+      padding-bottom: 86px;
+      scrollbar-width: none;
+    }
+    .page::-webkit-scrollbar { display: none; }
+    .page.active { display: block; }
+
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 900;
+      background: rgba(255, 255, 255, .9);
+      border-bottom: 1px solid rgba(230, 236, 233, .8);
+      backdrop-filter: blur(10px);
+    }
+    .top.transparent {
+      color: #fff;
+      background: transparent;
+      border: 0;
+      position: relative;
+    }
+    .top .left-action {
+      position: absolute;
+      left: 18px;
+      color: var(--green-dark);
+      font-size: 15px;
+      font-weight: 900;
+    }
+    .capsule {
+      position: absolute;
+      right: 15px;
+      width: 98px;
+      height: 35px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, .72);
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      color: #111;
+      font-size: 22px;
+      font-weight: 900;
+    }
+    .capsule:after { content: ""; width: 24px; height: 24px; border: 4px solid #111; border-radius: 50%; }
+    .back {
+      position: absolute;
+      left: 14px;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      background: transparent;
+      font-size: 28px;
+      color: #263238;
+      cursor: pointer;
+    }
+
+    .wrap { padding: 14px 16px 96px; }
+    .card, .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(35, 64, 54, .04);
+    }
+    .panel { padding: 18px; margin-bottom: 14px; }
+    .panel h2 { margin: 0 0 10px; font-size: 21px; }
+    .panel h3 { margin: 20px 0 10px; font-size: 17px; }
+    .panel p { margin: 0 0 14px; color: var(--muted); font-size: 15px; line-height: 1.65; }
+
+    .service-hero {
+      margin-top: -48px;
+      min-height: 300px;
+      padding-top: 48px;
+      background:
+        radial-gradient(circle at 82% 22%, rgba(255, 232, 153, .78) 0 4%, transparent 5%),
+        linear-gradient(145deg, #62ceb0, #3ba895 58%, #eaf6ee 58%);
+      position: relative;
+      overflow: hidden;
+    }
+    .service-hero:before {
+      content: "";
+      position: absolute;
+      left: -20px;
+      top: 82px;
+      width: 260px;
+      height: 150px;
+      background: rgba(255, 255, 255, .42);
+      clip-path: polygon(0 40%, 30% 10%, 62% 35%, 100% 0, 100% 100%, 0 100%);
+    }
+    .elder-art {
+      position: absolute;
+      left: 38px;
+      bottom: 24px;
+      width: 128px;
+      height: 116px;
+    }
+    .elder-art span {
+      position: absolute;
+      bottom: 0;
+      width: 60px;
+      height: 78px;
+      border-radius: 30px 30px 18px 18px;
+      background: #f4cc64;
+    }
+    .elder-art span:before {
+      content: "";
+      position: absolute;
+      left: 13px;
+      top: -30px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #ffd2b6;
+      box-shadow: inset 0 11px #f1f0e4;
+    }
+    .elder-art span:nth-child(2) { left: 58px; background: #78b6bd; }
+    .elder-art span:nth-child(2):before { box-shadow: inset 0 10px #f4efe0; }
+    .letter {
+      position: absolute;
+      right: 52px;
+      top: 142px;
+      width: 104px;
+      height: 66px;
+      border-radius: 10px;
+      background: #fff2d2;
+      transform: rotate(12deg);
+      box-shadow: 0 8px 18px rgba(43, 92, 72, .14);
+    }
+    .letter:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, transparent 49%, #e8cfa8 50%, transparent 52%), linear-gradient(215deg, transparent 49%, #e8cfa8 50%, transparent 52%);
+    }
+    .letter:after {
+      content: "❤";
+      position: absolute;
+      left: 42px;
+      top: 24px;
+      color: #ef6a55;
+      font-size: 18px;
+    }
+
+    .service-list {
+      margin-top: -34px;
+      padding: 0 16px 96px;
+      display: grid;
+      gap: 14px;
+      position: relative;
+      z-index: 2;
+    }
+    .service-item {
+      min-height: 78px;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: 54px 1fr 28px;
+      align-items: center;
+      gap: 14px;
+      border: 0;
+      text-align: left;
+      cursor: pointer;
+    }
+    .service-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 900;
+      font-size: 20px;
+    }
+    .service-item b { display: block; font-size: 21px; letter-spacing: 0; }
+    .service-item small { display: block; margin-top: 4px; color: #939aa1; font-size: 12px; text-transform: uppercase; }
+    .arrow {
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #d8dcdf;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .work-hero {
+      background: linear-gradient(rgba(23, 164, 110, .08), rgba(6, 142, 96, .18)), url("assets/workbench-hero-bg.png") center / cover no-repeat;
+      color: #fff;
+      padding: 18px 14px 16px;
+    }
+    .hero-head { display: flex; justify-content: space-between; align-items: flex-start; }
+    .greet { font-size: 13px; font-weight: 800; opacity: .92; }
+    .name { margin-top: 7px; font-size: 24px; font-weight: 900; }
+    .bell {
+      width: 48px;
+      height: 48px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,.18);
+      color: #fff;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .income {
+      margin-top: 18px;
+      min-height: 78px;
+      padding: 15px 16px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .income small { display: block; font-weight: 800; }
+    .income b { font-size: 30px; }
+    .income span { font-size: 14px; font-weight: 800; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .stat {
+      min-height: 62px;
+      border-radius: 10px;
+      background: rgba(255,255,255,.18);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-weight: 800;
+    }
+    .stat b { display: block; font-size: 23px; margin-bottom: 5px; }
+    .notice {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      background: #fff4df;
+      color: #7d4b0d;
+      border-bottom: 1px solid #ead8b8;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .notice button { margin-left: auto; border: 0; background: transparent; color: #945b13; font-weight: 900; cursor: pointer; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 8;
+    }
+    .tab {
+      border: 0;
+      background: #fff;
+      color: #46525b;
+      height: 50px;
+      font-size: 13px;
+      font-weight: 900;
+      position: relative;
+      cursor: pointer;
+    }
+    .tab.active { color: var(--green-dark); }
+    .tab.active:after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: -1px;
+      height: 2px;
+      background: var(--green);
+    }
+    .order-list { display: grid; gap: 12px; padding: 12px 8px 96px; background: #fff; }
+    .order-main { padding: 14px 16px 12px; }
+    .elder { display: flex; align-items: center; gap: 7px; font-size: 15px; min-width: 0; }
+    .elder strong { font-size: 17px; color: #071116; }
+    .condition { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pill { margin-left: auto; border-radius: 13px; background: #f5f5f0; color: #58635f; padding: 4px 9px; font-size: 12px; white-space: nowrap; }
+    .pill.wait { color: #d36b16; background: #fff1e5; }
+    .pill.ready { color: #0c7dbe; background: #e8f4ff; }
+    .pill.doing { color: var(--green-dark); background: var(--mint); }
+    .pill.fix { color: #d94235; background: #fff0ee; }
+    .time, .addr { margin-top: 8px; font-size: 13px; color: #5f6b73; line-height: 1.45; }
+    .evidence { margin-top: 12px; border-radius: 10px; background: var(--mint); padding: 12px; }
+    .evidence b { font-size: 15px; }
+    .evidence div { margin-top: 5px; color: var(--green-dark); font-size: 13px; line-height: 1.45; }
+    .actions { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid #e2e5e4; min-height: 48px; }
+    .actions.one { grid-template-columns: 1fr; }
+    .actions.three { grid-template-columns: repeat(3, 1fr); }
+    .actions button { border: 0; background: #fff; color: #1e2a31; font-size: 15px; cursor: pointer; }
+    .actions button + button { border-left: 1px solid #e2e5e4; color: var(--green-dark); font-weight: 900; }
+
+    .message-bg {
+      min-height: 100%;
+      background: linear-gradient(160deg, #d8f5e5, #f5f7f6 38%);
+    }
+    .message-list { padding: 10px 10px 96px; }
+    .message-card {
+      min-height: 84px;
+      border-radius: 0;
+      border-left: 0;
+      border-right: 0;
+      display: grid;
+      grid-template-columns: 62px 1fr 46px;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      position: relative;
+    }
+    .message-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 900;
+    }
+    .message-card b { font-size: 21px; }
+    .message-card p { margin: 8px 0 0; color: #9a9fa4; font-size: 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .message-card time { color: #888; font-size: 14px; align-self: start; padding-top: 12px; }
+    .badge {
+      position: absolute;
+      left: 66px;
+      top: 10px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--red);
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .tag {
+      display: inline-block;
+      margin-right: 8px;
+      border-radius: 12px;
+      padding: 2px 8px;
+      background: #fff0e7;
+      color: #de6a2d;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .mine-bg {
+      min-height: 100%;
+      background: linear-gradient(135deg, #4bc1ef 0 27%, #f3f4f5 27%);
+    }
+    .profile {
+      margin: 8px 16px 16px;
+      min-height: 100px;
+      padding: 18px;
+      border-radius: 16px;
+      background: #fff;
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      align-items: center;
+      gap: 14px;
+    }
+    .avatar {
+      width: 66px;
+      height: 66px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #d7e7e1, #a6c6bb);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      color: #fff;
+      font-weight: 900;
+    }
+    .profile b { font-size: 20px; }
+    .role {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 3px 8px;
+      border-radius: 13px;
+      background: #fff7f1;
+      color: #d88d8d;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .location { margin-top: 12px; color: #7c858b; font-size: 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .menu-group { margin: 0 16px 16px; overflow: hidden; }
+    .menu-row {
+      min-height: 58px;
+      display: grid;
+      grid-template-columns: 42px 1fr 22px;
+      align-items: center;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+      font-size: 18px;
+      font-weight: 500;
+    }
+    .menu-row:last-child { border-bottom: 0; }
+    .menu-icon { color: #222; font-size: 22px; }
+    .menu-row small { color: #9ba2a8; font-size: 22px; }
+
+    .progress {
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .progress-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+    .progress-top b { color: var(--ink); font-size: 15px; }
+    .bar { height: 6px; border-radius: 4px; background: #eef2f0; margin-top: 10px; overflow: hidden; }
+    .bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--green), #76dca9); }
+    .check-list { display: grid; gap: 10px; }
+    .check {
+      min-height: 62px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      cursor: pointer;
+      background: #fff;
+    }
+    .check input { width: 22px; height: 22px; accent-color: var(--green); flex: 0 0 auto; }
+    .check b { font-size: 16px; }
+    .check span { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.35; }
+    .service-group { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
+    .service-head { width: 100%; border: 0; display: flex; align-items: center; justify-content: space-between; text-align: left; padding: 15px; background: #f8fbf9; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .service-head b { font-size: 19px; color: #087bd8; }
+    .service-head span { font-size: 14px; color: var(--green-dark); background: var(--mint); border-radius: 15px; padding: 5px 9px; }
+    .service-body { display: none; }
+    .service-body.open { display: block; }
+    .service-l2 { border-bottom: 1px solid #eef2f0; }
+    .service-l2:last-child { border-bottom: 0; }
+    .service-l2-title { width: 100%; min-height: 56px; border: 0; background: #fff; padding: 14px 16px; font-size: 18px; font-weight: 900; color: #26343b; text-align: left; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .service-l2-title span span { margin-left: 6px; font-size: 14px; color: #7a858d; }
+    .service-options { display: none; gap: 10px; padding: 0 12px 14px; }
+    .service-options.open { display: grid; }
+    .service-options .check { min-height: 58px; }
+    .standard { display: grid; gap: 12px; }
+    .standard button { min-height: 68px; text-align: left; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+    .standard button.active { border-color: var(--green); background: var(--mint); }
+    .standard b { display: block; font-size: 17px; }
+    .standard span { display: block; margin-top: 5px; font-size: 13px; color: var(--muted); }
+    .rating-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0 12px; }
+    .rating-row button { height: 42px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: #7b858d; font-size: 18px; font-weight: 900; cursor: pointer; }
+    .rating-row button.active { border-color: var(--green); background: var(--mint); color: var(--green-dark); }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+    .tag-row button { min-height: 34px; border: 1px solid var(--line); border-radius: 18px; background: #fff; padding: 0 12px; color: #53616a; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .tag-row button.active { border-color: var(--green); background: var(--mint); color: var(--green-dark); }
+    .field { display: grid; gap: 7px; margin-bottom: 12px; }
+    .field label { color: #4e5a62; font-size: 14px; font-weight: 800; }
+    .input, .textarea, .select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      padding: 12px;
+      font: inherit;
+      color: var(--ink);
+    }
+    .textarea { min-height: 92px; resize: none; line-height: 1.5; }
+    .subsidy-head { background: #efe5c8; padding: 14px 20px 18px; }
+    .subsidy-meta { display: grid; gap: 10px; }
+    .meta-row { height: 54px; border-radius: 9px; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 16px; }
+    .meta-row b { font-size: 17px; }
+    .meta-row span { color: #8d9aa3; }
+    .object-card { margin-top: -2px; border-radius: 22px 22px 0 0; background: #fff; padding: 20px 18px 96px; min-height: calc(100% - 130px); }
+    .object-card h2 { margin: 0 0 6px; font-size: 24px; }
+    .object-card p { margin: 0 0 16px; color: var(--muted); font-size: 15px; }
+    .search-box { height: 60px; border: 0; border-radius: 10px; background: #f5f6f5; width: 100%; padding: 0 18px; font-size: 18px; margin-bottom: 16px; }
+    .elder-row { padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .elder-row strong { display: block; font-size: 21px; margin-bottom: 4px; }
+    .elder-row .count { display: inline-block; border: 1px solid #4dd36f; border-radius: 6px; color: #05b950; font-size: 19px; font-weight: 900; padding: 2px 8px; margin-bottom: 7px; }
+    .elder-row address { font-style: normal; color: #2d3a42; font-size: 15px; line-height: 1.45; }
+    .elder-actions { float: right; display: flex; gap: 18px; margin-top: 8px; }
+    .elder-actions button { border: 0; background: transparent; color: #4195ff; font-size: 22px; cursor: pointer; }
+    .fixed-bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 20px 24px; background: rgba(255,255,255,.96); border-top: 1px solid var(--line); z-index: 25; }
+    .form-table { background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .form-line { min-height: 70px; display: grid; grid-template-columns: 112px 1fr; align-items: center; border-bottom: 1px solid var(--line); padding: 0 16px; }
+    .form-line:last-child { border-bottom: 0; }
+    .form-line label { font-size: 17px; font-weight: 900; color: #53616a; }
+    .form-line input { border: 0; outline: 0; text-align: right; font-size: 18px; color: var(--ink); min-width: 0; }
+    .form-line input::placeholder { color: #c0c7ca; }
+    .radio-line { display: flex; justify-content: flex-end; gap: 10px; font-size: 18px; font-weight: 900; }
+    .radio-line button { border: 0; background: transparent; color: #10202a; font-size: 18px; font-weight: 900; cursor: pointer; padding: 6px 2px; }
+    .radio-line button:before { content: "○"; margin-right: 5px; }
+    .radio-line button.active:before { content: "●"; }
+    .profile-extra { padding: 16px 0 18px; background: #fff; border-bottom: 1px solid var(--line); }
+    .profile-title { display: flex; align-items: center; justify-content: space-between; padding: 0 16px 12px; }
+    .profile-title b { font-size: 18px; color: var(--ink); }
+    .profile-title span { min-width: 48px; height: 28px; border-radius: 14px; background: #fff0df; color: #d66b16; display: grid; place-items: center; font-size: 13px; font-weight: 900; }
+    .disease-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; padding: 0 16px; }
+    .disease-grid label { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 800; color: #1f2f36; white-space: nowrap; }
+    .disease-grid input { width: 22px; height: 22px; accent-color: var(--green); }
+    .choice-card { border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; background: #fff; }
+    .choice-card h4 { margin: 0 0 12px; font-size: 17px; }
+    .choice-grid { display: flex; flex-wrap: wrap; gap: 12px 16px; }
+    .choice { border: 0; background: transparent; padding: 0; display: inline-flex; align-items: center; gap: 7px; font-size: 17px; font-weight: 800; cursor: pointer; }
+    .choice:before { content: ""; width: 22px; height: 22px; border-radius: 6px; border: 2px solid #c8d6d0; background: #fff; display: inline-block; }
+    .choice.radio:before { border-radius: 50%; }
+    .choice.active:before { background: var(--green); border-color: var(--green); box-shadow: inset 0 0 0 5px var(--green); }
+    .choice.active { color: #0c6f4b; }
+    .stock-card { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; margin-bottom: 12px; }
+    .stock-title { padding: 14px; font-size: 17px; font-weight: 900; border-bottom: 1px solid var(--line); background: #fbfdfc; }
+    .stock-row { min-height: 58px; display: grid; grid-template-columns: 78px 1fr; align-items: center; border-bottom: 1px solid var(--line); }
+    .stock-row:last-child { border-bottom: 0; }
+    .stock-name { height: 100%; display: flex; align-items: center; padding-left: 14px; background: #f6f7f6; color: #52606a; font-size: 17px; }
+    .stock-actions { display: flex; gap: 8px; padding: 10px; }
+    .stock-actions button { flex: 1; min-height: 38px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #52606a; font-size: 15px; font-weight: 900; cursor: pointer; }
+    .stock-actions button.active { border-color: var(--green); background: var(--mint); color: var(--green-dark); }
+    .health-section { border: 1px solid #dfe9e4; border-radius: 14px; overflow: hidden; background: #fff; margin-bottom: 16px; box-shadow: 0 8px 18px rgba(24, 52, 42, .04); }
+    .health-section-head { display: flex; align-items: center; gap: 10px; padding: 14px 15px; background: #f4fbf7; border-bottom: 1px solid #dfeee6; }
+    .health-index { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--green); color: #fff; font-size: 16px; font-weight: 900; flex: 0 0 auto; }
+    .health-section-head b { display: block; font-size: 19px; }
+    .health-section-head span { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; }
+    .health-section-body { padding: 14px; background: #fff; }
+    .health-section .choice-card { margin-bottom: 12px; border-radius: 12px; background: #fcfefd; }
+    .health-section .choice-card:last-child { margin-bottom: 0; }
+    .aid-section { margin: 0 0 14px; border: 1px solid #dfe9e4; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 8px 18px rgba(25, 67, 49, .05); }
+    .aid-title { min-height: 44px; display: flex; align-items: center; padding: 0 14px; background: #eefaf4; color: #0a7a52; font-size: 17px; font-weight: 900; border-bottom: 1px solid #dfeee6; position: relative; }
+    .aid-title:before { content: ""; width: 4px; height: 18px; border-radius: 3px; background: var(--green); margin-right: 8px; }
+    .aid-task { padding: 14px; border-bottom: 1px solid #edf2ef; background: #fff; }
+    .aid-task:last-child { border-bottom: 0; }
+    .aid-task h4 { margin: 0 0 12px; font-size: 16px; color: #1f2f36; }
+    .aid-options { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 12px; }
+    .aid-option { min-height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border: 1px solid #dce6e1; border-radius: 9px; background: #fbfdfc; font-size: 14px; font-weight: 800; color: #314047; }
+    .aid-option input { width: 18px; height: 18px; accent-color: var(--green); }
+    .aid-photo { width: 112px; height: 86px; border: 1px dashed #b9cdc4; border-radius: 10px; background: #f8fbf9; color: #607078; display: grid; place-items: center; text-align: center; font-size: 14px; font-weight: 900; cursor: pointer; position: relative; overflow: hidden; }
+    .aid-photo:after { content: "服务前图片"; position: absolute; left: 0; right: 0; bottom: 0; height: 22px; display: grid; place-items: center; background: #e5f5ec; color: #188358; font-size: 12px; }
+    .aid-photo.done { border-style: solid; border-color: #8ed9b4; background: linear-gradient(135deg, #e4f8ee, #fbfffd); color: var(--green-dark); }
+    .aid-score { margin-left: 4px; color: #334047; font-size: 13px; font-weight: 800; }
+    .confirm {
+      background: #fbfaf5;
+      border: 1px solid #ece5d4;
+      border-radius: 10px;
+      padding: 12px;
+      color: #4f5b64;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .signature {
+      margin-top: 12px;
+      min-height: 72px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid #e0ded6;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .seal {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 3px solid #b23b34;
+      color: #b23b34;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 900;
+      transform: rotate(-10deg);
+    }
+    .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .photo {
+      aspect-ratio: 1.18;
+      border-radius: 12px;
+      border: 1px dashed #b8c8c0;
+      background: #f8fbf9;
+      display: grid;
+      place-items: center;
+      color: #66757e;
+      text-align: center;
+      padding: 10px;
+      font-size: 14px;
+      cursor: pointer;
+      position: relative;
+    }
+    .photo.done { border: 0; background: linear-gradient(135deg, #c8f1df, #f6fff9); color: var(--green-dark); font-weight: 900; }
+    .photo.done:before {
+      content: "今日水印";
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      background: rgba(0,0,0,.52);
+      color: #fff;
+      border-radius: 4px;
+      padding: 2px 5px;
+      font-size: 10px;
+    }
+    .sign-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 10px 0 12px; }
+    .sign-card {
+      min-height: 108px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      padding: 14px;
+      text-align: left;
+      display: grid;
+      align-content: space-between;
+      color: #1b2a33;
+      cursor: pointer;
+    }
+    .sign-card strong { font-size: 15px; line-height: 1.3; }
+    .sign-card span {
+      width: fit-content;
+      border-radius: 14px;
+      background: #f2f5f3;
+      color: #68767d;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .sign-card i {
+      border-top: 1px solid #dbe5df;
+      padding-top: 8px;
+      color: #77858c;
+      font-size: 13px;
+      font-style: normal;
+      text-align: center;
+    }
+    .sign-card.active { border-color: var(--green); background: #eefbf5; box-shadow: inset 0 0 0 1px rgba(35,184,112,.18); }
+    .sign-card.active span { background: var(--green); color: #fff; }
+    .primary, .secondary {
+      width: 100%;
+      height: 46px;
+      border-radius: 23px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .primary { border: 0; background: linear-gradient(135deg, var(--green), var(--green-dark)); color: #fff; box-shadow: 0 10px 22px rgba(14,149,94,.22); }
+    .secondary { margin-top: 10px; border: 1px solid var(--line); background: #fff; color: #46525b; }
+
+    .bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 78px;
+      background: rgba(255,255,255,.97);
+      border-top: 1px solid #e9eeec;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-bottom: 8px;
+      z-index: 30;
+    }
+    .nav {
+      border: 0;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: #6f787f;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      position: relative;
+    }
+    .nav.active { color: var(--green-dark); }
+    .nav-icon {
+      width: 29px;
+      height: 29px;
+      border-radius: 8px;
+      border: 2px solid currentColor;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 900;
+    }
+    .nav.active .nav-icon { background: var(--green); border-color: var(--green); color: #fff; }
+    .nav-dot {
+      position: absolute;
+      top: 10px;
+      right: 28px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 92px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(23,33,43,.9);
+      color: #fff;
+      border-radius: 18px;
+      padding: 9px 16px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .24s;
+      z-index: 50;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .side {
+      background: rgba(255,255,255,.86);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(28,52,45,.12);
+    }
+    .side h1 { margin: 0 0 10px; font-size: 25px; }
+    .side p { margin: 0 0 14px; color: #5f6f78; font-size: 14px; line-height: 1.65; }
+    .note { background: #fff; border-left: 4px solid var(--green); border-radius: 12px; padding: 13px; margin-top: 10px; }
+    .note b { display: block; margin-bottom: 5px; }
+    .note span { color: #65737c; font-size: 13px; line-height: 1.55; }
+
+    @media (max-width: 850px) {
+      body { padding: 14px; align-items: start; }
+      .stage { grid-template-columns: 1fr; justify-items: center; }
+      .side { width: min(100%, 430px); }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <section class="phone">
+      <div class="screen">
+        <div class="status">
+          <div>3:11</div>
+          <div class="island"></div>
+          <div class="icons"><span>5G</span><span>WiFi</span><span class="battery">96</span></div>
+        </div>
+
+        <section class="page active" id="servicePage">
+          <div class="service-hero">
+            <div class="top transparent">服务<span class="capsule">···</span></div>
+            <div class="elder-art"><span></span><span></span></div>
+            <div class="letter"></div>
+          </div>
+          <div class="service-list" id="serviceList"></div>
+        </section>
+
+        <section class="page" id="subsidyObjectPage">
+          <div class="top"><button class="back" onclick="showPage('servicePage')">‹</button><span id="objectPageTitle">国补业务服务记录表</span><span class="capsule">···</span></div>
+          <div class="subsidy-head">
+            <div class="subsidy-meta">
+              <div class="meta-row"><b>上门时间</b><span id="subsidyTime">2026-06-12 14:30:00</span></div>
+              <div class="meta-row"><b>服务次数</b><span id="objectServiceCount">第1次服务</span></div>
+            </div>
+          </div>
+          <div class="object-card">
+            <h2>选择服务对象</h2>
+            <p>请如实填写，用户信息内容将被严格保密</p>
+            <input class="search-box" placeholder="搜索姓名 / 手机号" />
+            <div id="subsidyElderList"></div>
+          </div>
+          <div class="fixed-bottom"><button class="primary" onclick="showPage('subsidyFormPage')">添加服务对象</button></div>
+        </section>
+
+        <section class="page" id="subsidyFormPage">
+          <div class="top"><button class="back" onclick="showPage('subsidyObjectPage')">‹</button><span>添加服务对象资料</span><span class="capsule">···</span></div>
+          <div class="wrap">
+            <div class="form-table">
+              <div class="form-line"><label>服务对象</label><input id="elderNameInput" placeholder="请输入姓名" /></div>
+              <div class="form-line"><label>性别</label><div class="radio-line" data-radio="gender"><button type="button" class="active" onclick="selectProfileRadio('gender', this)">男</button><button type="button" onclick="selectProfileRadio('gender', this)">女</button></div></div>
+              <div class="form-line"><label>年龄</label><input id="elderAgeInput" placeholder="请输入年龄" /></div>
+              <div class="form-line"><label>民族</label><input value="汉" /></div>
+              <div class="form-line"><label>血型</label><input value="未评估" /></div>
+              <div class="form-line"><label>联系电话</label><input id="elderPhoneInput" placeholder="请输入联系电话" /></div>
+              <div class="form-line"><label>家庭地址</label><input id="elderAreaInput" placeholder="请选择住址(省/市/区)" /></div>
+              <div class="form-line"><label>详细地址</label><input id="elderAddressInput" placeholder="请输入详细地址" /></div>
+              <div class="form-line"><label>是否居住在户籍所在地</label><div class="radio-line" data-radio="hukou"><button type="button" onclick="selectProfileRadio('hukou', this)">是</button><button type="button" class="active" onclick="selectProfileRadio('hukou', this)">否</button></div></div>
+              <div class="form-line"><label>是否重残</label><div class="radio-line" data-radio="disabled"><button type="button" onclick="selectProfileRadio('disabled', this)">是</button><button type="button" class="active" onclick="selectProfileRadio('disabled', this)">否</button></div></div>
+              <div class="form-line"><label>是否独居</label><div class="radio-line" data-radio="alone"><button type="button" onclick="selectProfileRadio('alone', this)">是</button><button type="button" class="active" onclick="selectProfileRadio('alone', this)">否</button></div></div>
+              <div class="form-line"><label>是否空巢</label><div class="radio-line" data-radio="emptyNest"><button type="button" onclick="selectProfileRadio('emptyNest', this)">是</button><button type="button" class="active" onclick="selectProfileRadio('emptyNest', this)">否</button></div></div>
+              <div class="form-line"><label>是否留守</label><div class="radio-line" data-radio="leftBehind"><button type="button" onclick="selectProfileRadio('leftBehind', this)">是</button><button type="button" class="active" onclick="selectProfileRadio('leftBehind', this)">否</button></div></div>
+              <div class="form-line"><label>是否失能</label><input value="未评估" /></div>
+              <div class="profile-extra">
+                <div class="profile-title"><b>现存疾病</b><span>多选</span></div>
+                <div class="disease-grid">
+                  <label><input type="checkbox">高血压</label>
+                  <label><input type="checkbox">高血脂</label>
+                  <label><input type="checkbox">高尿酸</label>
+                  <label><input type="checkbox">糖尿病</label>
+                  <label><input type="checkbox">冠心病</label>
+                  <label><input type="checkbox">脑卒中</label>
+                  <label><input type="checkbox">肾脏疾病</label>
+                  <label><input type="checkbox">其他</label>
+                </div>
+              </div>
+              <div class="form-line"><label>紧急联系人</label><input placeholder="请输入紧急联系人姓名" /></div>
+              <div class="form-line"><label>紧急联系电话</label><input placeholder="请输入紧急联系电话" /></div>
+            </div>
+          </div>
+          <div class="fixed-bottom"><button class="primary" onclick="saveSubsidyElder()">保存</button></div>
+        </section>
+
+        <section class="page" id="workPage">
+          <div class="work-hero">
+            <div class="hero-head">
+              <div><div class="greet">早上好</div><div class="name">王师傅</div></div>
+              <button class="bell" onclick="toast('暂无新的系统提醒')">铃</button>
+            </div>
+            <div class="income"><div><small>本月收益</small><b>¥2,340</b></div><span>本月已服务 28 单</span></div>
+            <div class="stats">
+              <div class="stat"><div><b>3</b><span>待接单</span></div></div>
+              <div class="stat"><div><b>1</b><span>待开始</span></div></div>
+              <div class="stat"><div><b>1</b><span>服务中</span></div></div>
+            </div>
+          </div>
+          <div class="notice"><span>提醒</span><div>站长刚派了 3 个新订单给你</div><button onclick="toast('已筛选最新派单')">去看看</button></div>
+          <div class="tabs">
+            <button class="tab active" data-status="wait">待接单</button>
+            <button class="tab" data-status="ready">待开始</button>
+            <button class="tab" data-status="doing">服务中</button>
+            <button class="tab" data-status="fix">待补传</button>
+            <button class="tab" data-status="done">已完成</button>
+          </div>
+          <div class="order-list" id="orderList"></div>
+        </section>
+
+        <section class="page" id="messagePage">
+          <div class="message-bg">
+            <div class="top"><span class="left-action">通讯录</span>消息<span class="capsule">···</span></div>
+            <div class="message-list" id="messageList"></div>
+          </div>
+        </section>
+
+        <section class="page" id="minePage">
+          <div class="mine-bg">
+            <div class="top transparent">个人中心<span class="capsule">···</span></div>
+            <div class="profile">
+              <div class="avatar">陈</div>
+              <div>
+                <b>陈婷</b><span class="role">互助养老管理员</span>
+                <div class="location">江苏省南京市玄武区社区养老服务站</div>
+              </div>
+            </div>
+            <div id="mineMenu"></div>
+          </div>
+        </section>
+
+        <section class="page" id="flowPage">
+          <div class="top"><button class="back" onclick="goFlowBack()">‹</button><span id="flowTitle">国补业务</span></div>
+          <div class="wrap">
+            <div class="progress">
+              <div class="progress-top"><b id="stepName"></b><span id="stepCount"></span></div>
+              <div class="bar"><span id="barFill"></span></div>
+            </div>
+            <div id="flowContent"></div>
+          </div>
+        </section>
+
+        <section class="page" id="letterPage">
+          <div class="top"><button class="back" onclick="showPage('workPage')">‹</button><span>查看家书</span></div>
+          <div class="wrap" id="letterContent"></div>
+        </section>
+
+        <nav class="bottom">
+          <button class="nav active" data-page="servicePage"><span class="nav-icon">服</span><span>服务</span></button>
+          <button class="nav" data-page="workPage"><span class="nav-icon">台</span><span>工作台</span></button>
+          <button class="nav" data-page="messagePage"><span class="nav-icon">信</span><i class="nav-dot"></i><span>消息</span></button>
+          <button class="nav" data-page="minePage"><span class="nav-icon">我</span><span>我的</span></button>
+        </nav>
+        <div class="toast" id="toast"></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <h1>小程序结构已重新梳理</h1>
+      <p>底部导航调整为“服务、工作台、消息、我的”，其中工作台固定放在服务和消息之间。服务、消息、我的沿用你给的三个页面方向。</p>
+      <div class="note"><b>服务入口</b><span>服务页只负责展示服务分类和进入入口，不再把所有服务共用一套表单。</span></div>
+      <div class="note"><b>服务履约</b><span>开始服务后统一走完整履约流程：服务内容、上门情况、质量标准、照片材料、确认单和满意评价。</span></div>
+      <div class="note"><b>其他服务</b><span>能力评估、救助、康复护理、医养等服务先保留入口，后续分别配置自己的表单字段和材料规则。</span></div>
+    </aside>
+  </main>
+
+  <script>
+    const services = [
+      { key: "visitCare", title: "探访关爱服务", en: "VISIT AND CARE SERVICES", color: "#35a9f3", icon: "访" },
+      { key: "ability", title: "能力评估", en: "ELDERLY CAPACITY ASSESSMENT SERVICE", color: "#9b6df2", icon: "评" },
+      { key: "aid", title: "社会救助服务", en: "SOCIAL ASSISTANCE SERVICES", color: "#5b9dec", icon: "文" },
+      { key: "subsidy", title: "国补业务", en: "GOVERNMENT SUBSIDY SERVICE", color: "#18b978", icon: "补" },
+      { key: "nursing", title: "康复护理", en: "REHABILITATION NURSING SERVICES", color: "#7edfa7", icon: "护" },
+      { key: "care", title: "残疾人邻里互助托养服务", en: "RESIDENTIAL CARE SERVICES", color: "#f2a93f", icon: "托" },
+      { key: "medical", title: "医养服务", en: "MEDICAL AND NURSING SERVICES", color: "#4aa3ff", icon: "医" },
+      { key: "civil", title: "民政大喇叭", en: "CIVIL AFFAIRS LOUDSPEAKER", color: "#43c99c", icon: "播" }
+    ];
+
+    const orders = [
+      { id: "A20260612001", type: "familyLetter", status: "wait", name: "李红香", age: "68岁", condition: "独居老人", time: "今天 14:00", address: "玄武区新街口街道", service: "一老一小家书服务", evidence: "待接单，尚未生成履约材料" },
+      { id: "A20260612002", type: "ability", status: "wait", name: "陈玉兰", age: "72岁", condition: "行动能力下降", time: "今天 15:30", address: "玄武区梅园新村街道", service: "能力评估", evidence: "待接单，能力评估表单待单独配置" },
+      { id: "A20260612003", type: "nursing", status: "doing", name: "周德明", age: "80岁", condition: "术后康复", time: "今天 10:15", address: "玄武区锁金村街道", service: "康复护理", evidence: "服务中，康复护理材料规则与家书服务不同" },
+      { id: "A20260611004", type: "familyLetter", status: "fix", name: "张德发", age: "75岁", condition: "长期异地居住子女", time: "昨天 16:30", address: "玄武区孝陵卫街道", service: "一老一小家书服务", evidence: "缺少服务确认单、健康建议、异常说明、满意度评价或评价视频，请补传" },
+      { id: "A20260610006", type: "familyLetter", status: "done", name: "赵桂英", age: "76岁", condition: "子女异地工作", time: "6月10日 10:30", address: "玄武区玄武门街道", service: "一老一小家书服务", evidence: "服务内容、照片、确认单、健康建议、异常说明、满意度评价和评价视频完整，已归档" },
+      { id: "A20260610005", type: "medical", status: "done", name: "刘建国", age: "82岁", condition: "慢病随访", time: "6月10日 09:00", address: "玄武区锁金村街道", service: "医养服务", evidence: "材料完整，医养服务表单已归档" }
+    ];
+
+    const messages = [
+      { title: "健康家书", text: "暂无消息", time: "11:48", color: "#35cad0", icon: "信" },
+      { title: "健康秘书", text: "咨询健康秘书", time: "", color: "#f56d79", icon: "医" },
+      { title: "服务通知", text: "订单：一老一小家书服务，订单号：A20260611004 缺少确认单、健康建议、异常说明、满意度评价或评价视频", time: "17:23", color: "#f6c43c", icon: "通", badge: 2 }
+    ];
+
+    const mineGroups = [
+      ["平台认证", "我的服务", "康复护理服务表", "养老到家服务表", "医养服务表"],
+      ["我的咨询", "服务单", "产品订单", "业绩统计", "我的邀请"],
+      ["修改密码"]
+    ];
+
+    const statusText = { wait: "待接单", ready: "待开始", doing: "服务中", fix: "待补传", done: "已完成" };
+    const stepNames = ["确认服务对象", "选择服务内容", "上门情况记录", "选择质量标准", "服务前照片", "开始服务", "服务后材料", "提交审核"];
+    const serviceCatalog = [
+      { l1: "生活照料服务", l2: [
+        { name: "助餐", items: ["上门做餐", "上门送餐"] },
+        { name: "助浴", items: ["上门擦浴", "上门洗浴"] },
+        { name: "助洁", items: ["上门洗衣", "打扫卫生", "居室整理"] },
+        { name: "助行", items: ["陪同外出", "陪诊医疗"] }
+      ]},
+      { l1: "基础照护服务", l2: [
+        { name: "助医", items: ["专业护理"] },
+        { name: "护理协助", items: ["上门洗发理发", "足部护理", "日常起居照顾"] },
+        { name: "康复护理", items: ["康复理疗", "辅助训练", "辅具使用培训"] }
+      ]},
+      { l1: "探访关爱服务", l2: [
+        { name: "远程服务", items: ["线上服务"] },
+        { name: "上门探访", items: ["上门探访"] }
+      ]},
+      { l1: "健康管理服务", l2: [
+        { name: "健康档案", items: ["健康管理"] },
+        { name: "预防保健", items: ["预防保健"] },
+        { name: "健康监测", items: ["血压监测", "健康随访"] }
+      ]},
+      { l1: "精神慰藉服务", l2: [
+        { name: "亲情陪护", items: ["亲情陪护"] },
+        { name: "个性化服务", items: ["节日关怀", "定制化服务"] },
+        { name: "心理慰藉", items: ["情绪疏导", "心理慰藉"] }
+      ]}
+    ];
+    const serviceNeedCatalog = [
+      { name: "助餐", items: ["上门送餐", "上门烹饪", "营养餐配送", "集中就餐服务"] },
+      { name: "助行", items: ["陪同外出", "参加活动", "协助行走"] },
+      { name: "助洁/助浴", items: ["洗漱", "洗脚", "衣物洗涤", "更换床单被罩", "吃喝用具清洁", "客厅卫生清洁", "卫生间卫生清洁", "卧室卫生清洁", "特殊物品清洁", "外出助浴服务", "协助身体清洁服务", "上门助浴服务"] },
+      { name: "助医", items: ["陪同就诊", "治疗陪伴"] },
+      { name: "助老", items: ["服务健康状况记录", "精神状况记录", "服务需求", "代购", "代缴", "代取", "情绪疏导", "心理慰藉", "上门走访慰问", "电话关爱", "倾听陪伴", "节日关怀", "谈心交流", "心理健康教育"] },
+      { name: "助容", items: ["修剪指甲", "修剪胡须", "修剪头发", "整理妆容", "勤换衣服"] }
+    ];
+    const socialAidCatalog = [
+      { title: "精神慰藉", tasks: [
+        { name: "精神慰藉", key: "aid_spirit", options: ["心理慰问", "倾听陪伴", "谈心交流", "心理健康教育", "情绪疏导"] },
+        { name: "社会融入", key: "aid_social", options: ["文体教育参与", "社区共建体验", "生活出行陪伴", "文体娱乐活动"] }
+      ]},
+      { title: "安全隐患排查", tasks: [
+        { name: "煤气安全", key: "aid_gas", options: ["阀门正常", "泄漏风险", "其他"] },
+        { name: "用电情况", key: "aid_power", options: ["通电", "损坏", "其他"] },
+        { name: "饮水情况", key: "aid_water", options: ["干净自来水", "未知自来水", "其他"] }
+      ]},
+      { title: "生活能力变化", tasks: [
+        { name: "基础活动能力", key: "aid_move_ability", options: ["自主行走", "自主锻炼", "上下楼梯", "辅具行走"] },
+        { name: "自理能力", key: "aid_self_care", options: ["自主洗漱", "自主穿脱衣", "自主进食", "自主洗澡", "自主大小便控制"] },
+        { name: "工具性日常生活", key: "aid_daily_tool", options: ["打电话", "做饭", "洗衣服", "打扫卫生"] }
+      ]},
+      { title: "生活照料", tasks: [
+        { name: "室内整理", key: "aid_room", options: ["擦桌子", "拖地", "扫地", "倒垃圾", "整理客厅", "整理厨房", "整理房间"] },
+        { name: "个人卫生", key: "aid_hygiene", options: ["洁面", "修指甲", "洗头", "理发", "剃须"] }
+      ]},
+      { title: "居所消毒", tasks: [
+        { name: "居所消毒", key: "aid_disinfect", options: ["房间", "床单被套", "客厅", "生活用品", "厨房", "厕所"] }
+      ]},
+      { title: "生活服务", tasks: [
+        { name: "生活代办", key: "aid_errand", options: ["买药（按处方购买）", "领取物品", "日常用品帮购买", "办理证件", "取包裹", "送餐", "其他"] },
+        { name: "行政事项代办", key: "aid_admin", options: ["办理补助申请", "医疗保险", "其他"] }
+      ]},
+      { title: "院内清理", tasks: [
+        { name: "院内清扫", key: "aid_yard", options: ["杂草清除", "排水沟清理", "清扫垃圾", "整理院子"] }
+      ]},
+      { title: "衣物清洁", tasks: [
+        { name: "衣物清洗", key: "aid_clothes", options: ["衣物5件以上", "床单2件以上", "被罩2件以上", "窗帘2件以上"] }
+      ]},
+      { title: "救助服务", tasks: [
+        { name: "助餐", key: "aid_meal", options: ["上门烹饪", "上门送餐", "集中用餐", "协助进餐"] },
+        { name: "助浴", key: "aid_bath", options: ["上门助浴", "外出助浴", "协助身体清洁"] },
+        { name: "助行", key: "aid_walk", options: ["陪同外出", "参加活动", "协助行走"] },
+        { name: "助洁", key: "aid_clean", options: ["被褥拆洗", "被褥更新"] },
+        { name: "助医", key: "aid_medical", options: ["陪同就医", "医疗陪伴"] }
+      ]}
+    ];
+    const standardCatalog = ["地方标准", "养老护理员国家职业技能标准", "项目质量规范文件", "其他"];
+    const openState = { l1: "生活照料服务", l2: "助餐" };
+    const visitNeedOpen = { category: "助餐" };
+    const formState = { services: [], observations: [], standard: "", before: 0, middle: 0, after: 0, confirm: 0, gift: 0, giftVideo: 0, healthAdvice: [], exceptionTags: ["无异常"], exceptionText: "", satisfactionScore: 0, satisfactionTags: [], satisfactionText: "服务很细心，沟通耐心，老人整体比较满意。", evaluateVideo: 0 };
+    const visitStepNames = ["基本信息", "到达打卡", "今天做了什么", "健康和生活", "关爱和建议", "完成提交"];
+    const visitState = { photos: 0, elderPhoto: 0, servicePhoto: 0, afterPhoto: 0, satisfactionVideo: 0, giftPhoto: 0, giftVideo: 0, medPhotos: 0, abilityPhotos: 0, habitPhotos: 0, homePhotos: 0, aidHealthPhoto: 0, aidMealPhoto: 0, aidWalkPhoto: 0, aidCleanPhoto: 0, aidMedicalPhoto: 0, aidOldPhoto: 0, aidGroomPhoto: 0, aidTaskPhotos: {}, staffSign: 0, elderSign: 0, services: [], health: [], life: [], advice: [], serviceNeeds: [], note: "", healthNote: "", adviceNote: "", needNote: "", score: 0 };
+
+    let currentStatus = "wait";
+    let activeOrder = orders[0];
+    let step = 0;
+    let flowBackPage = "workPage";
+    let objectMode = "subsidy";
+    const subsidyElders = [
+      { name: "张春华", phone: "19573945867", count: 0, age: "70岁", address: "黑龙江省牡丹江市穆棱市八面通镇民主社区居委会", condition: "国补业务服务对象" },
+      { name: "张大爷", phone: "1954567300", count: 0, age: "76岁", address: "黑龙江省鹤岗市东山区工人村办街道益新社区街道办", condition: "国补业务服务对象" },
+      { name: "张大姨", phone: "18876993451", count: 1, age: "73岁", address: "广东省深圳市龙岗区龙岗街道龙岗社区", condition: "国补业务服务对象" }
+    ];
+
+    function renderSubsidyElders() {
+      const list = document.getElementById("subsidyElderList");
+      if (!list) return;
+      list.innerHTML = subsidyElders.map((elder, index) => `
+        <div class="elder-row">
+          <div class="elder-actions"><button onclick="toast('已进入编辑')">✎</button><button onclick="toast('已发送消息')">✉</button></div>
+          <strong>${elder.name} ${elder.phone}</strong>
+          <span class="count">服务次数：${elder.count}</span>
+          <address>${elder.address}</address>
+          <button class="secondary" style="margin-top:10px" onclick="startObjectFlow(${index})">${objectMode === "subsidy" ? "选择并开始国补流程" : "选择并开始服务"}</button>
+        </div>
+      `).join("");
+    }
+
+    function openObjectSelector(mode) {
+      objectMode = mode;
+      document.getElementById("objectPageTitle").textContent = mode === "visitCare" ? "探访关爱服务记录表" : mode === "socialAid" ? "社会救助服务记录表" : "国补业务服务记录表";
+      document.getElementById("objectServiceCount").textContent = "第1次服务";
+      renderSubsidyElders();
+      showPage("subsidyObjectPage");
+    }
+
+    function startObjectFlow(index) {
+      if (objectMode === "visitCare") startVisitFlow(index, "探访关爱服务");
+      else if (objectMode === "socialAid") startVisitFlow(index, "社会救助服务");
+      else startSubsidyFlow(index);
+    }
+
+    function startSubsidyFlow(index) {
+      const elder = subsidyElders[index];
+      activeOrder = {
+        id: `GB${Date.now()}`,
+        type: "subsidy",
+        status: "ready",
+        name: elder.name,
+        age: elder.age || "未填写",
+        condition: elder.condition || "国补业务服务对象",
+        time: document.getElementById("subsidyTime")?.textContent || "今日上门",
+        address: elder.address || "未填写地址",
+        service: "国补业务",
+        evidence: "从服务页录入老人信息后生成的国补业务流程"
+      };
+      step = 0;
+      flowBackPage = "subsidyObjectPage";
+      showPage("flowPage");
+      renderFlow();
+    }
+
+    function startVisitFlow(index, serviceTitle = "探访关爱服务") {
+      const elder = subsidyElders[index];
+      Object.assign(visitState, { photos: 0, elderPhoto: 0, servicePhoto: 0, afterPhoto: 0, satisfactionVideo: 0, giftPhoto: 0, giftVideo: 0, medPhotos: 0, abilityPhotos: 0, habitPhotos: 0, homePhotos: 0, aidHealthPhoto: 0, aidMealPhoto: 0, aidWalkPhoto: 0, aidCleanPhoto: 0, aidMedicalPhoto: 0, aidOldPhoto: 0, aidGroomPhoto: 0, aidTaskPhotos: {}, staffSign: 0, elderSign: 0, services: [], health: [], life: [], advice: [], serviceNeeds: [], note: "", healthNote: "", adviceNote: "", needNote: "", score: 0 });
+      visitNeedOpen.category = "助餐";
+      activeOrder = {
+        id: `TF${Date.now()}`,
+        type: serviceTitle === "社会救助服务" ? "socialAid" : "visitCare",
+        status: "ready",
+        name: elder.name,
+        age: elder.age || "未填写",
+        condition: elder.condition || `${serviceTitle}对象`,
+        time: document.getElementById("subsidyTime")?.textContent || "今日上门",
+        address: elder.address || "未填写地址",
+        service: serviceTitle,
+        evidence: `从服务页选择老人后生成的${serviceTitle}流程`
+      };
+      step = 0;
+      flowBackPage = "subsidyObjectPage";
+      showPage("flowPage");
+      renderFlow();
+    }
+
+    function saveSubsidyElder() {
+      const name = document.getElementById("elderNameInput").value.trim() || "新增老人";
+      const phone = document.getElementById("elderPhoneInput").value.trim() || "未填写电话";
+      const age = document.getElementById("elderAgeInput").value.trim() ? `${document.getElementById("elderAgeInput").value.trim()}岁` : "未填写";
+      const area = document.getElementById("elderAreaInput").value.trim();
+      const detail = document.getElementById("elderAddressInput").value.trim();
+      const serviceName = objectMode === "visitCare" ? "探访关爱" : objectMode === "socialAid" ? "社会救助" : "国补业务";
+      subsidyElders.unshift({ name, phone, age, count: 0, address: `${area}${detail}` || "未填写地址", condition: `新增${serviceName}服务对象` });
+      renderSubsidyElders();
+      showPage("subsidyObjectPage");
+      toast("服务对象已保存");
+    }
+
+    function selectProfileRadio(name, button) {
+      document.querySelectorAll(`.radio-line[data-radio="${name}"] button`).forEach(item => item.classList.remove("active"));
+      button.classList.add("active");
+    }
+
+    function renderServices() {
+      document.getElementById("serviceList").innerHTML = services.map(item => `
+        <button class="service-item card" onclick="openService('${item.key}')">
+          <span class="service-icon" style="background:${item.color}">${item.icon}</span>
+          <span><b>${item.title}</b><small>${item.en}</small></span>
+          <span class="arrow">›</span>
+        </button>
+      `).join("");
+    }
+
+    function renderMessages() {
+      document.getElementById("messageList").innerHTML = messages.map(item => `
+        <article class="message-card card">
+          <span class="message-avatar" style="background:${item.color}">${item.icon}</span>
+          ${item.badge ? `<span class="badge">${item.badge}</span>` : ""}
+          <div><b>${item.title}</b><p>${item.title === "服务通知" ? `<span class="tag">订单信息</span>` : ""}${item.text}</p></div>
+          <time>${item.time}</time>
+        </article>
+      `).join("");
+    }
+
+    function renderMine() {
+      document.getElementById("mineMenu").innerHTML = mineGroups.map(group => `
+        <div class="menu-group card">
+          ${group.map(item => `<div class="menu-row"><span class="menu-icon">${menuIcon(item)}</span><span>${item}</span><small>›</small></div>`).join("")}
+        </div>
+      `).join("");
+    }
+
+    function menuIcon(item) {
+      if (item.includes("认证")) return "⌂";
+      if (item.includes("服务")) return "♡";
+      if (item.includes("咨询")) return "☏";
+      if (item.includes("订单")) return "□";
+      if (item.includes("业绩")) return "▱";
+      if (item.includes("邀请")) return "+";
+      if (item.includes("密码")) return "▣";
+      return "▤";
+    }
+
+    function renderOrders() {
+      const data = orders.filter(item => item.status === currentStatus);
+      document.getElementById("orderList").innerHTML = data.length ? data.map(order => `
+        <article class="card">
+          <div class="order-main">
+            <div class="elder"><strong>${order.name}</strong><span>${order.age}</span><span class="condition">${order.condition}</span><span class="pill ${order.status}">${statusText[order.status]}</span></div>
+            <div class="time">${order.time} · ${order.service}</div>
+            <div class="addr">${order.address}</div>
+            <div class="evidence"><b>履约材料</b><div>${order.evidence}</div></div>
+          </div>
+          <div class="actions ${actionClass(order)}">
+            <button onclick="openOrder('${order.id}',0)">查看工单</button>
+            ${order.status === "done" ? `<button onclick="openFamilyLetter('${order.id}')">查看家书</button>` : ""}
+            ${order.status === "wait" ? `<button onclick="accept('${order.id}')">确认接单</button>` : ""}
+            ${order.status === "ready" ? `<button onclick="openOrder('${order.id}',0)">开始服务</button>` : ""}
+            ${order.status === "doing" ? `<button onclick="openOrder('${order.id}',6)">继续服务</button>` : ""}
+            ${order.status === "fix" ? `<button onclick="openOrder('${order.id}',6)">补传材料</button>` : ""}
+          </div>
+        </article>
+      `).join("") : `<div class="panel"><h2>暂无订单</h2><p>当前状态下没有工单。</p></div>`;
+    }
+
+    function actionClass(order) {
+      if (order.status === "done") return "done-actions";
+      return "";
+    }
+
+    function openService(key) {
+      if (key === "subsidy") {
+        openObjectSelector("subsidy");
+        return;
+      }
+      if (key === "visitCare") {
+        openObjectSelector("visitCare");
+        return;
+      }
+      if (key === "aid") {
+        openObjectSelector("socialAid");
+        return;
+      }
+      const service = services.find(item => item.key === key);
+      toast(`${service.title}需要单独配置表单`);
+    }
+
+    function openOrder(id, startStep = 0) {
+      activeOrder = orders.find(item => item.id === id);
+      step = startStep;
+      flowBackPage = "workPage";
+      showPage("flowPage");
+      renderFlow();
+    }
+
+    function goFlowBack() {
+      showPage(flowBackPage || "workPage");
+    }
+
+    function openFamilyLetter(id) {
+      const order = orders.find(item => item.id === id);
+      document.getElementById("letterContent").innerHTML = `
+        <div class="panel">
+          <h2>${order.name}的家书</h2>
+          <p>${order.service} · ${order.time}</p>
+          <div class="confirm">收信人：异地子女 / 孙辈<br>交付方式：纸质家书 + 电子照片<br>归档状态：已完成</div>
+        </div>
+        <div class="panel">
+          <h2>家书正文</h2>
+          <p>孩子们，见字如面。最近社区的工作人员常来看我，生活起居都有人惦记，你们不用太担心。我身体还算稳定，也按时吃药。只是有时候会想听听你们和孩子的近况，知道你们都平安顺利，我心里就踏实。</p>
+          <p>等你们方便的时候，给我打个视频电话。家里一切都好，也希望你们照顾好自己。</p>
+          <div class="confirm">服务反馈：5 分满意 · 服务准时、态度耐心、沟通顺畅<br>健康建议：少盐清淡、适当走动、按时吃药、及时补药、家属多联系<br>异常说明：无异常<br>老人反馈：服务很细心，沟通耐心，老人整体比较满意。<br>留痕材料：确认单、评价视频和服务照片已归档。</div>
+          <button class="primary" onclick="toast('家书已打开')">打开电子家书</button>
+          <button class="secondary" onclick="showPage('workPage')">返回已完成工单</button>
+        </div>
+      `;
+      showPage("letterPage");
+    }
+
+    function accept(id) {
+      const order = orders.find(item => item.id === id);
+      order.status = "ready";
+      order.evidence = "已接单，待确认服务内容、上门情况和服务前照片";
+      currentStatus = "ready";
+      syncTabs();
+      renderOrders();
+      toast("已接单");
+    }
+
+    function renderFlow() {
+      document.getElementById("flowTitle").textContent = activeOrder.service;
+      const visitLike = activeOrder.type === "visitCare" || activeOrder.type === "socialAid";
+      const names = visitLike ? visitStepNames : stepNames;
+      const pages = activeOrder.type === "socialAid"
+        ? [renderVisitBasic, renderSocialAidCheckin, renderSocialAidServices, renderSocialAidHealth, renderVisitAdvice, renderVisitSubmit]
+        : activeOrder.type === "visitCare"
+        ? [renderVisitBasic, renderVisitCheckin, renderVisitServices, renderVisitHealth, renderVisitAdvice, renderVisitSubmit]
+        : [renderPerson, renderServiceContent, renderObservations, renderStandard, renderBefore, renderStart, renderMaterials, renderSubmit];
+      document.getElementById("stepName").textContent = names[step];
+      document.getElementById("stepCount").textContent = `${step + 1}/${names.length}`;
+      document.getElementById("barFill").style.width = `${((step + 1) / names.length) * 100}%`;
+      document.getElementById("flowContent").innerHTML = pages[step]();
+    }
+
+    function renderPerson() {
+      return `<div class="panel">
+        <h2>确认服务对象</h2>
+        <p>开始服务前核对服务对象，避免错单和服务对象不一致。</p>
+        <div class="confirm">姓名：${activeOrder.name}<br>年龄：${activeOrder.age}<br>服务类型：${activeOrder.service}<br>当前情况：${activeOrder.condition}<br>服务地址：${activeOrder.address}<br>预约时间：${activeOrder.time}</div>
+        <button class="primary" onclick="nextStep()">信息无误，下一步</button>
+      </div>`;
+    }
+
+    function renderVisitBasic() {
+      return `<div class="panel">
+        <h2>基本信息</h2>
+        <p>确认本次探访对象和上门信息，确认后进入到达打卡。</p>
+        <div class="confirm">姓名：${activeOrder.name}<br>年龄：${activeOrder.age}<br>服务类型：探访关爱服务<br>当前情况：${activeOrder.condition}<br>家庭地址：${activeOrder.address}<br>上门时间：${activeOrder.time}</div>
+        <button class="primary" onclick="nextStep()">信息无误，下一步</button>
+      </div>`;
+    }
+
+    function renderVisitCheckin() {
+      return `<div class="panel">
+        <h2>到达打卡</h2>
+        <p>到达老人家中后，先确认定位，再与老人合拍一张服务前照片。</p>
+        <div class="confirm">到达定位：${activeOrder.address}<br>服务对象：${activeOrder.name}<br>上门时间：${activeOrder.time}<br>定位状态：已获取当前位置</div>
+        <h3>服务前合拍照片</h3>
+        <div class="photo-grid">${visitPhotoSlots("photos", 1, "服务前合拍")}</div>
+        <button class="primary" onclick="requireVisitPhoto()">下一步：今天做了什么</button>
+      </div>`;
+    }
+
+    function renderVisitServices() {
+      const items = ["测血压/心率", "陪聊关怀", "居家整理", "助餐/送餐", "代买/送物", "康复提醒", "用药提醒", "其他"];
+      return `<div class="panel">
+        <h2>今天做了什么</h2>
+        <p>选择本次实际做过的服务内容，可多选。</p>
+        <div class="check-list">${items.map(item => visitCheckHtml("services", item, "纳入探访关爱服务记录")).join("")}</div>
+        <h3>服务中照片</h3>
+        <div class="photo-grid">${visitPhotoSlots("servicePhoto", 1, "服务中照片")}</div>
+        <button class="primary" onclick="requireVisitServices()">下一步：健康和生活</button>
+      </div>`;
+    }
+
+    function renderSocialAidCheckin() {
+      return `<div class="panel">
+        <h2>到达打卡</h2>
+        <p>社会救助服务开始前，需要先确认定位，并分别拍摄老人本人照片和与老人的合拍照片。</p>
+        <div class="confirm">到达定位：${activeOrder.address}<br>服务对象：${activeOrder.name}<br>上门时间：${activeOrder.time}<br>定位状态：已获取当前位置</div>
+        <h3>服务前照片</h3>
+        <div class="photo-grid">${visitPhotoSlots("elderPhoto", 1, "老人本人照片")}${visitPhotoSlots("photos", 1, "与老人合拍")}</div>
+        <button class="primary" onclick="requireSocialAidCheckin()">下一步：今天做了什么</button>
+      </div>`;
+    }
+
+    function renderSocialAidServices() {
+      return `<div class="panel">
+        <h2>今天做了什么</h2>
+        <p>选择本次实际完成的社会救助服务内容。这里不上传照片，照片统一在下一步按服务板块留痕。</p>
+        ${renderSocialAidServicePicker()}
+        <button class="primary" onclick="requireSocialAidServices()">下一步：健康和生活</button>
+      </div>`;
+    }
+
+    function renderSocialAidHealth() {
+      return `<div class="panel">
+        <h2>健康和生活</h2>
+        <p>按民政通服务记录顺序填写。每个服务小项可勾选，勾选后需要上传对应服务前图片。</p>
+        ${healthSection("1", "健康检测记录", "记录血压、心率、体温、血氧等基础健康数据", `
+          <div class="form-table">
+            <div class="form-line"><label>收缩压 mmHg</label><input placeholder="例：138" /></div>
+            <div class="form-line"><label>舒张压 mmHg</label><input placeholder="例：65" /></div>
+            <div class="form-line"><label>心率 次/分</label><input placeholder="例：76" /></div>
+            <div class="form-line"><label>体温 ℃</label><input placeholder="例：36.5" /></div>
+            <div class="form-line"><label>血氧 %</label><input placeholder="例：98" /></div>
+          </div>
+          ${choiceCard("健康状态", ["正常", "偏高/偏低", "身体不适", "建议联系家属/医生"], "health")}
+          <h3>健康检测照片</h3><div class="photo-grid">${visitPhotoSlots("aidHealthPhoto", 1, "健康辅助检查图片")}</div>
+        `)}
+        ${socialAidCatalog.map(renderSocialAidSection).join("")}
+        <div class="field" style="margin-top:12px"><label>服务过程补充说明</label><textarea class="textarea" placeholder="请输入本次社会救助服务过程、老人反馈或现场情况" oninput="visitState.healthNote=this.value">${visitState.healthNote}</textarea></div>
+        <button class="primary" onclick="requireSocialAidHealth()">下一步：关爱和建议</button>
+      </div>`;
+    }
+
+    function renderVisitHealth() {
+      return `<div class="panel">
+        <h2>健康和生活</h2>
+        <p>按四个板块记录老人健康、能力、习惯和居家情况。</p>
+        ${healthSection("1", "用药和整体健康", "记录血压心率、用药、慢病和整体健康", `
+          <div class="form-table">
+            <div class="form-line"><label>收缩压 mmHg</label><input placeholder="例：138" /></div>
+            <div class="form-line"><label>舒张压 mmHg</label><input placeholder="例：65" /></div>
+            <div class="form-line"><label>心率 次/分</label><input placeholder="例：76" /></div>
+            <div class="form-line"><label>血氧 %</label><input placeholder="无则不填" /></div>
+          </div>
+          <div class="confirm" style="margin-top:12px">系统自动判断异常值。偏高或偏低时，只让助老员确认是否填写错。</div>
+          ${choiceCard("是否需要用药", ["否", "是"], "health", true)}
+          ${choiceCard("日常用药主要由谁购买", ["自己", "子女", "其他"], "health")}
+          ${choiceCard("慢性病用药情况", ["已无药", "按时服药", "忘记服药", "偶尔服药", "药量不足"], "health")}
+          ${choiceCard("慢性病类型", ["高血压", "糖尿病", "冠心病", "脑梗/中风", "慢阻肺", "关节病", "其他"], "health")}
+          ${choiceCard("整体健康情况", ["良好", "一般", "较差"], "health", true)}
+          <h3>用药和健康照片</h3><div class="photo-grid">${visitPhotoSlots("medPhotos", 2, "健康照片")}</div>
+        `)}
+        ${healthSection("2", "基本能力", "记录自理、活动、认知和工具性能力", `
+          ${choiceCard("自理能力", ["需要辅助生活", "自主洗漱", "自主穿脱衣", "自主进食", "自主洗澡", "大小便控制"], "life")}
+          ${choiceCard("基础活动能力", ["自主活动", "辅助行走", "上手搀扶", "行动困难", "长期卧床"], "life")}
+          ${choiceCard("精神和认知状态", ["交流清楚", "情绪稳定", "沟通费力", "经常忘事", "容易焦虑", "不愿交流"], "life")}
+          ${choiceCard("工具性日常生活能力", ["会打电话", "能买菜购物", "会做饭", "会洗衣", "能打扫卫生", "能按时吃药"], "life")}
+          <h3>基本能力照片</h3><div class="photo-grid">${visitPhotoSlots("abilityPhotos", 2, "能力照片")}</div>
+        `)}
+        ${healthSection("3", "生活习惯", "记录饮食、运动、睡眠、烟酒和偏好", `
+          ${choiceCard("饮食习惯", ["不常吃夜菜", "常吃夜菜"], "life", true)}
+          ${choiceCard("运动习惯", ["不运动", "偶尔运动", "经常运动", "频繁运动"], "life", true)}
+          ${choiceCard("睡眠情况", ["睡眠差", "睡眠一般", "睡眠好", "非常好"], "life", true)}
+          ${choiceCard("吸烟情况", ["频繁吸烟", "经常吸烟", "偶尔吸烟", "不吸烟"], "life", true)}
+          ${choiceCard("喝酒情况", ["频繁喝酒", "经常喝酒", "偶尔喝酒", "不喝酒"], "life", true)}
+          ${choiceCard("饮食偏好", ["肉", "蛋", "奶", "蔬菜", "主食", "水果"], "life")}
+          ${stockSection()}
+          <h3>生活习惯照片</h3><div class="photo-grid">${visitPhotoSlots("habitPhotos", 2, "生活照片")}</div>
+        `)}
+        ${healthSection("4", "居家环境", "记录家庭环境和适老化设施", `
+          ${choiceCard("居家环境", ["空气通风", "采光正常", "地面湿滑", "杂物较多", "卫生尚可", "有异味", "电线外露", "夜间照明不足"], "life")}
+          ${choiceCard("饮水情况", ["自来水", "井水", "山泉水"], "life")}
+          ${choiceCard("适老化设施", ["卫生间扶手", "防滑垫", "床边扶手", "夜灯", "轮椅/拐杖", "暂无明显设施"], "life")}
+          <h3>居家环境照片</h3><div class="photo-grid">${visitPhotoSlots("homePhotos", 2, "环境照片")}</div>
+        `)}
+        <div class="field" style="margin-top:12px"><label>补充说明</label><textarea class="textarea" placeholder="请输入健康或生活补充说明" oninput="visitState.healthNote=this.value">${visitState.healthNote}</textarea></div>
+        <button class="primary" onclick="requireVisitHealth()">下一步：关爱和建议</button>
+      </div>`;
+    }
+
+    function renderVisitAdvice() {
+      const advice = ["少盐清淡", "适当走动", "按时休息", "按时吃药", "及时补药", "注意保暖", "多喝水", "家属多联系"];
+      return `<div class="panel">
+        <h2>关爱和建议</h2>
+        <p>根据本次探访情况，选择结尾健康建议，并填写医生建议或异常建议。</p>
+        <h3>子女关爱情况</h3>
+        ${choiceCard("最近联系情况", ["今天联系过", "最近几天联系过", "一周内联系过", "很久没联系"], "advice", true)}
+        ${choiceCard("老人提到子女", ["主动提到", "想让子女打电话", "担心麻烦子女", "没有提到"], "advice")}
+        ${choiceCard("建议子女关心方式", ["打个电话", "提醒按时吃药", "问问吃饭睡觉", "周末回家看看", "补充生活用品"], "advice")}
+        <h3>其他服务需求</h3>
+        <div class="confirm">记录本次探访中发现的后续服务线索，用于下次派单。例如发现老人头发长了，可选择“助容-修剪头发”。</div>
+        ${renderServiceNeeds()}
+        <h3>结尾健康建议</h3>
+        <div class="tag-row">${advice.map(item => `<button class="${visitState.advice.includes(item) ? "active" : ""}" onclick="toggleVisitTag('advice','${item}')">${item}</button>`).join("")}</div>
+        <div class="form-table">
+          <div class="form-line"><label>医生建议</label><input placeholder="多运动、少盐、按时休息" oninput="visitState.adviceNote=this.value" value="${visitState.adviceNote}" /></div>
+          <div class="form-line"><label>异常建议</label><input placeholder="如有异常，请填写建议" oninput="visitState.note=this.value" value="${visitState.note}" /></div>
+          <div class="form-line"><label>需求备注</label><input placeholder="如：头发较长，建议下次安排修剪头发" oninput="visitState.needNote=this.value" value="${visitState.needNote}" /></div>
+        </div>
+        <div class="confirm" style="margin-top:12px">正常单：温和提醒。异常单：写清楚“建议家属今天联系一下/后台会继续跟进”。</div>
+        <button class="primary" onclick="requireVisitList('advice','请至少选择一项关爱建议')">下一步：完成提交</button>
+      </div>`;
+    }
+
+    function renderVisitSubmit() {
+      const aidTasks = activeOrder.type === "socialAid" ? selectedSocialAidTasks() : [];
+      const aidPhotosOk = activeOrder.type !== "socialAid" || (visitState.elderPhoto >= 1 && visitState.aidHealthPhoto >= 1 && aidTasks.every(task => visitState.aidTaskPhotos[task.key] >= 1));
+      const servicePhotoOk = activeOrder.type === "socialAid" ? aidPhotosOk : visitState.servicePhoto >= 1;
+      const healthOk = activeOrder.type === "socialAid" ? visitState.health.length : (visitState.health.length && visitState.life.length);
+      const ok = visitState.photos >= 1 && servicePhotoOk && healthOk && visitState.afterPhoto >= 1 && visitState.satisfactionVideo >= 1 && visitState.giftPhoto >= 1 && visitState.giftVideo >= 1 && visitState.staffSign >= 1 && visitState.elderSign >= 1 && visitState.services.length && visitState.advice.length;
+      return `<div class="panel">
+        <h2>完成提交</h2>
+        <p>服务后确认、完成后照片和满意视频为必填。视频建议 10-15 秒，让老人说一句真实反馈。</p>
+        <h3>服务后确认</h3>
+        <div class="tag-row"><button class="${visitState.score === 5 ? "active" : ""}" onclick="visitState.score=5;renderFlow()">老人满意</button><button class="${visitState.score === 3 ? "active" : ""}" onclick="visitState.score=3;renderFlow()">一般/不满意</button></div>
+        <div class="photo-grid">${visitPhotoSlots("afterPhoto", 1, "服务完成后照片")}</div>
+        <h3>送礼材料</h3>
+        <p>送礼上门时留存礼品交付照片和短视频，便于后台核验与家属查看。</p>
+        <div class="photo-grid">${visitPhotoSlots("giftPhoto", 1, "送礼照片")}${visitVideoSlots("giftVideo", 1, "送礼视频")}</div>
+        <h3>服务满意评价与视频</h3>
+        <div class="photo-grid">${visitVideoSlots("satisfactionVideo", 1, "满意评价视频")}</div>
+        <h3>人员签字</h3>
+        <div class="sign-grid">
+          <button class="sign-card ${visitState.staffSign ? "active" : ""}" onclick="visitState.staffSign=1;renderFlow()">
+            <strong>助老员签字</strong>
+            <span>${visitState.staffSign ? "已签字" : "点击签字"}</span>
+            <i>${activeOrder.worker || "王师傅"}</i>
+          </button>
+          <button class="sign-card ${visitState.elderSign ? "active" : ""}" onclick="visitState.elderSign=1;renderFlow()">
+            <strong>老人/家属签字</strong>
+            <span>${visitState.elderSign ? "已签字" : "点击签字"}</span>
+            <i>${activeOrder.name || "服务对象"}</i>
+          </button>
+        </div>
+        <div class="confirm" style="margin-top:12px">提交前检查：服务时长 40 分钟；服务内容、健康生活、关爱建议、照片、视频、送礼材料和人员签字均需完整。</div>
+        <div class="confirm" style="margin-top:12px">老人本人照片：${activeOrder.type === "socialAid" ? `${visitState.elderPhoto}/1<br>` : "不适用<br>"}服务前合拍：${visitState.photos}/1<br>${activeOrder.type === "socialAid" ? `健康检测照片：${visitState.aidHealthPhoto}/1<br>${aidTasks.map(task => `${task.name}图片：${visitState.aidTaskPhotos[task.key] || 0}/1`).join("<br>")}${aidTasks.length ? "<br>" : ""}` : `服务中照片：${visitState.servicePhoto}/1<br>`}服务后照片：${visitState.afterPhoto}/1<br>送礼照片：${visitState.giftPhoto}/1<br>送礼视频：${visitState.giftVideo}/1<br>满意评价视频：${visitState.satisfactionVideo}/1<br>助老员签字：${visitState.staffSign ? "已完成" : "未完成"}<br>老人/家属签字：${visitState.elderSign ? "已完成" : "未完成"}<br>服务内容：${visitState.services.join("、") || "未选择"}<br>健康情况：${visitState.health.join("、") || "未选择"}<br>${activeOrder.type === "socialAid" ? "" : `生活情况：${visitState.life.join("、") || "未选择"}<br>`}关爱建议：${visitState.advice.join("、") || "未选择"}<br>其他服务需求：${visitState.serviceNeeds.join("、") || "暂无"}<br>需求备注：${visitState.needNote || "无"}</div>
+        <button class="primary" onclick="finishVisitFlow(${!!ok})">${ok ? "提交并推送家书" : "返回完善"}</button>
+        <button class="secondary" onclick="toast('草稿已保存')">保存草稿</button>
+      </div>`;
+    }
+
+    function renderServiceContent() {
+      return `<div class="panel">
+        <h2>选择服务内容</h2>
+        <p>按“一级服务类型 / 二级服务项目 / 三级具体内容”选择本次实际上门提供的服务，后续照片、确认单和上门情况记录会关联这些服务项。</p>
+        <div class="check-list">${serviceCatalog.map(group => `
+          <section class="service-group">
+            <button class="service-head" onclick="toggleL1('${group.l1}')"><div><b>${group.l1}</b><span style="display:block;margin-top:4px;background:transparent;padding:0;color:var(--muted)">${group.l2.length} 个服务项目</span></div><span>${selectedCount(group)} 项已选 ${openState.l1 === group.l1 ? "⌄" : "›"}</span></button>
+            <div class="service-body ${openState.l1 === group.l1 ? "open" : ""}">
+              ${group.l2.map(sub => `<div class="service-l2"><button class="service-l2-title" onclick="toggleL2('${group.l1}','${sub.name}')"><span>${sub.name} <span>${sub.items.length}项</span></span><span>${openState.l1 === group.l1 && openState.l2 === sub.name ? "⌄" : "›"}</span></button><div class="service-options ${openState.l1 === group.l1 && openState.l2 === sub.name ? "open" : ""}">${sub.items.map(item => checkHtml("services", `${group.l1}-${sub.name}-${item}`, "")).join("")}</div></div>`).join("")}
+            </div>
+          </section>`).join("")}</div>
+        <button class="primary" onclick="requireServices()">提交服务内容</button>
+      </div>`;
+    }
+
+    function renderObservations() {
+      const home = ["室内卫生整洁", "存在地面湿滑/杂物堆放", "通风采光正常", "适老设施可用", "燃气/用电存在隐患"];
+      const health = ["血压已测量", "精神状态良好", "提醒按时用药", "发现身体不适", "建议联系家属/医生"];
+      const life = ["饮食情况正常", "睡眠情况正常", "行动能力需协助", "情绪需要陪伴", "家属联系正常"];
+      return `<div class="panel">
+        <h2>上门情况记录</h2>
+        <p>记录老人居家环境、健康检查、生活情况，作为服务档案和审核依据。</p>
+        <h3>居家环境</h3><div class="check-list">${home.map(item => checkHtml("observations", `居家环境-${item}`, item)).join("")}</div>
+        <h3>健康检查</h3><div class="check-list">${health.map(item => checkHtml("observations", `健康检查-${item}`, item)).join("")}</div>
+        <h3>生活情况</h3><div class="check-list">${life.map(item => checkHtml("observations", `生活情况-${item}`, item)).join("")}</div>
+        <button class="primary" onclick="requireObservations()">提交上门情况</button>
+      </div>`;
+    }
+
+    function renderStandard() { return `<div class="panel"><h2>选择服务质量标准</h2><p>选择本次服务采用的质量标准类别，作为审核和归档依据。</p><div class="standard">${standardCatalog.map(item => `<button class="${formState.standard === item ? "active" : ""}" onclick="selectStandard(this,'${item}')"><b>${item}</b><span>纳入本次服务质量依据和审核记录</span></button>`).join("")}</div><button class="primary" onclick="requireStandard()">确认标准</button></div>`; }
+
+    function renderBefore() {
+      return `<div class="panel">
+        <h2>上传服务前照片</h2>
+        <p>使用今日水印相机拍摄服务前照片 2 张，水印应包含时间、地点和服务人员。</p>
+        <div class="photo-grid">${photoSlots("before", 2, "服务前照片")}</div>
+        <button class="primary" onclick="requirePhotos('before', 2)">照片完整，下一步</button>
+      </div>`;
+    }
+
+    function renderStart() {
+      return `<div class="panel">
+        <h2>正式开始服务</h2>
+        <p>已完成对象确认、服务内容、上门情况、质量标准和服务前照片。</p>
+        <div class="confirm">服务内容：${formatServices()}<br>上门情况：${formState.observations.length} 项<br>质量标准：${formState.standard}<br>服务前照片：${formState.before}/2</div>
+        <button class="primary" onclick="startService()">开始服务</button>
+      </div>`;
+    }
+
+    function renderMaterials() {
+      return `<div class="panel">
+        <h2>服务结束材料</h2>
+        <p>服务结束后上传过程照片、服务后照片、送礼材料、确认单和满意评价视频。</p>
+        <h3>服务中照片</h3><div class="photo-grid">${photoSlots("middle", 2, "服务中照片")}</div>
+        <h3>服务后照片</h3><div class="photo-grid">${photoSlots("after", 2, "服务后照片")}</div>
+        <h3>送礼服务</h3><div class="photo-grid">${photoSlots("gift", 1, "送礼照片")}</div>
+        <h3>送礼视频</h3><div class="photo-grid">${videoSlots("giftVideo", 1, "送礼视频")}</div>
+        <h3>服务确认单</h3>
+        <div class="confirm">老人填写服务内容、确认服务完成，签字并按手印。随后用今日水印相机拍照上传。</div>
+        <div class="signature"><span>老人签字：${activeOrder.name}</span><span class="seal">手印</span></div>
+        <div class="photo-grid" style="margin-top:10px">${photoSlots("confirm", 1, "确认单照片")}</div>
+        <h3>结尾健康建议</h3>
+        <div class="confirm">服务人员根据本次上门情况选择建议，后续可同步到家书或回访摘要中。</div>
+        <div class="tag-row">${["少盐清淡", "适当走动", "按时休息", "按时吃药", "及时补药", "注意保暖", "多喝水", "家属多联系"].map(tag => `<button class="${formState.healthAdvice.includes(tag) ? "active" : ""}" onclick="toggleHealthAdvice('${tag}')">${tag}</button>`).join("")}</div>
+        <h3>异常说明</h3>
+        <div class="confirm">如服务过程中发现健康、环境、情绪、材料或沟通异常，请选择类型并补充说明；无异常也需要确认。</div>
+        <div class="tag-row">${["无异常", "健康异常", "环境隐患", "情绪异常", "材料缺失", "联系不上家属", "其他"].map(tag => `<button class="${formState.exceptionTags.includes(tag) ? "active" : ""}" onclick="toggleExceptionTag('${tag}')">${tag}</button>`).join("")}</div>
+        <div class="field"><label>异常备注</label><textarea class="textarea" placeholder="无异常可不填；如有异常，请说明具体情况和处理方式。" oninput="formState.exceptionText = this.value">${formState.exceptionText}</textarea></div>
+        <h3>服务满意度评价</h3>
+        <div class="confirm">建议由老人或家属现场确认满意度，形成结构化评价；视频用于佐证评价真实性，也可作为家书回看素材。</div>
+        <div class="rating-row">${[1, 2, 3, 4, 5].map(score => `<button class="${formState.satisfactionScore === score ? "active" : ""}" onclick="setSatisfaction(${score})">${score}</button>`).join("")}</div>
+        <div class="tag-row">${["服务准时", "态度耐心", "内容完成", "沟通顺畅", "愿意再约"].map(tag => `<button class="${formState.satisfactionTags.includes(tag) ? "active" : ""}" onclick="toggleSatisfactionTag('${tag}')">${tag}</button>`).join("")}</div>
+        <div class="field"><label>评价备注</label><textarea class="textarea" oninput="formState.satisfactionText = this.value">${formState.satisfactionText}</textarea></div>
+        <div class="photo-grid">${videoSlots("evaluateVideo", 1, "评价视频")}</div>
+        <button class="primary" onclick="requireAllMaterials()">提交完单材料</button>
+      </div>`;
+    }
+
+    function renderSubmit() {
+      const hasExceptionNote = formState.exceptionTags.includes("无异常") || formState.exceptionText.trim().length > 0;
+      const ok = formState.services.length && formState.observations.length >= 3 && formState.before >= 2 && formState.middle >= 2 && formState.after >= 2 && formState.confirm >= 1 && formState.gift >= 1 && formState.giftVideo >= 1 && formState.healthAdvice.length >= 1 && formState.exceptionTags.length >= 1 && hasExceptionNote && formState.satisfactionScore >= 1 && formState.satisfactionTags.length >= 1 && formState.evaluateVideo >= 1;
+      return `<div class="panel">
+        <h2>${ok ? "材料完整，待平台审核" : "材料不完整，需补传"}</h2>
+        <p>平台自动校验照片数量、水印时间地点、服务确认单、服务内容、送礼材料、健康建议、异常说明、满意度评价、评价视频和上门情况记录是否完整。</p>
+        <div class="confirm">服务内容：${formState.services.length} 项<br>上门情况：${formState.observations.length} 项<br>服务前照片：${formState.before}/2<br>服务中照片：${formState.middle}/2<br>服务后照片：${formState.after}/2<br>送礼照片：${formState.gift}/1<br>送礼视频：${formState.giftVideo}/1<br>确认单照片：${formState.confirm}/1<br>健康建议：${formState.healthAdvice.join("、") || "未选择"}<br>异常类型：${formState.exceptionTags.join("、") || "未选择"}<br>异常备注：${formState.exceptionText || "无"}<br>满意度评分：${formState.satisfactionScore || "未填写"}/5<br>评价标签：${formState.satisfactionTags.join("、") || "未选择"}<br>评价视频：${formState.evaluateVideo}/1<br>审核结论：${ok ? "可提交审核" : "退回补传"}</div>
+        <button class="primary" onclick="finishFlow(${ok})">${ok ? "提交审核" : "返回补传"}</button>
+        <button class="secondary" onclick="showPage('workPage')">返回工作台</button>
+      </div>`;
+    }
+
+    function checkHtml(type, value, sub) {
+      const arr = formState[type];
+      const checked = arr.includes(value) ? "checked" : "";
+      const label = value.includes("-") ? value.split("-").at(-1) : value;
+      return `<label class="check"><input type="checkbox" value="${value}" ${checked} onchange="toggleItem('${type}', this)"><div><b>${label}</b>${sub ? `<span>${sub}</span>` : ""}</div></label>`;
+    }
+
+    function toggleItem(type, input) {
+      const arr = formState[type];
+      if (input.checked && !arr.includes(input.value)) arr.push(input.value);
+      if (!input.checked) {
+        const index = arr.indexOf(input.value);
+        if (index >= 0) arr.splice(index, 1);
+      }
+    }
+
+    function photoSlots(type, count, label) {
+      let html = "";
+      for (let i = 1; i <= count; i += 1) {
+        const done = formState[type] >= i;
+        html += `<button class="photo ${done ? "done" : ""}" onclick="takePhoto('${type}', ${count})">${done ? "已上传" : `${label}<br>${i}/${count}`}</button>`;
+      }
+      return html;
+    }
+
+    function videoSlots(type, count, label) {
+      let html = "";
+      for (let i = 1; i <= count; i += 1) {
+        const done = formState[type] >= i;
+        html += `<button class="photo ${done ? "done" : ""}" onclick="takePhoto('${type}', ${count})">${done ? "已上传视频" : `${label}<br>${i}/${count}`}</button>`;
+      }
+      return html;
+    }
+
+    function visitPhotoSlots(type, count, label) {
+      let html = "";
+      for (let i = 1; i <= count; i += 1) {
+        const done = visitState[type] >= i;
+        html += `<button class="photo ${done ? "done" : ""}" onclick="takeVisitPhoto('${type}', ${count})">${done ? "已上传水印照片" : `${label}<br>${i}/${count}`}</button>`;
+      }
+      return html;
+    }
+
+    function visitVideoSlots(type, count, label) {
+      let html = "";
+      for (let i = 1; i <= count; i += 1) {
+        const done = visitState[type] >= i;
+        html += `<button class="photo ${done ? "done" : ""}" onclick="takeVisitVideo('${type}')">${done ? "已上传视频" : `${label}<br>${i}/${count}`}</button>`;
+      }
+      return html;
+    }
+
+    function visitCheckHtml(type, value, sub) {
+      const checked = visitState[type].includes(value) ? "checked" : "";
+      return `<label class="check"><input type="checkbox" value="${value}" ${checked} onchange="toggleVisitItem('${type}', this)"><div><b>${value}</b><span>${sub}</span></div></label>`;
+    }
+
+    function choiceCard(title, options, type, single = false) {
+      return `<div class="choice-card"><h4>${title}</h4><div class="choice-grid">${options.map(option => {
+        const value = `${title}-${option}`;
+        return `<button class="choice ${single ? "radio" : ""} ${visitState[type].includes(value) ? "active" : ""}" onclick="toggleChoice('${type}','${title}','${option}',${single})">${option}</button>`;
+      }).join("")}</div></div>`;
+    }
+
+    function healthSection(index, title, desc, content) {
+      return `<section class="health-section">
+        <div class="health-section-head"><span class="health-index">${index}</span><div><b>${title}</b><span>${desc}</span></div></div>
+        <div class="health-section-body">${content}</div>
+      </section>`;
+    }
+
+    function renderSocialAidSection(section) {
+      return `<section class="aid-section">
+        <div class="aid-title">${section.title}</div>
+        ${section.tasks.map(renderSocialAidTask).join("")}
+      </section>`;
+    }
+
+    function renderSocialAidTask(task) {
+      return `<div class="aid-task">
+        <h4>${task.name}</h4>
+        ${task.options.length ? `<div class="aid-options">${task.options.map(option => aidOptionHtml(task.key, option)).join("")}</div>` : ""}
+        ${aidPhotoSlot(task.key)}
+      </div>`;
+    }
+
+    function aidOptionHtml(key, option) {
+      const value = `${key}-${option}`;
+      return `<label class="aid-option"><input type="checkbox" value="${value}" ${visitState.health.includes(value) ? "checked" : ""} onchange="toggleAidOption(this)">${option}</label>`;
+    }
+
+    function aidPhotoSlot(key) {
+      const done = visitState.aidTaskPhotos[key] >= 1;
+      return `<button class="aid-photo ${done ? "done" : ""}" onclick="takeAidPhoto('${key}')">${done ? "已上传" : "点击上传"}</button>`;
+    }
+
+    function renderServiceNeeds() {
+      return `<div class="check-list" style="margin:12px 0 14px">${serviceNeedCatalog.map(group => `
+        <section class="service-group">
+          <button class="service-head" onclick="toggleNeedCategory('${group.name}')"><div><b>${group.name}</b><span style="display:block;margin-top:4px;background:transparent;padding:0;color:var(--muted)">${group.items.length} 个可转派服务</span></div><span>${selectedNeedCount(group)} 项已选 ${visitNeedOpen.category === group.name ? "⌄" : "›"}</span></button>
+          <div class="service-options ${visitNeedOpen.category === group.name ? "open" : ""}">
+            ${group.items.map(item => needCheckHtml(group.name, item)).join("")}
+          </div>
+        </section>`).join("")}</div>`;
+    }
+
+    function renderSocialAidServicePicker() {
+      return `<div class="check-list" style="margin:12px 0 14px">${serviceNeedCatalog.map(group => `
+        <section class="service-group">
+          <button class="service-head" onclick="toggleNeedCategory('${group.name}')"><div><b>${group.name}</b><span style="display:block;margin-top:4px;background:transparent;padding:0;color:var(--muted)">${group.items.length} 个服务项</span></div><span>${selectedSocialAidCount(group)} 项已选 ${visitNeedOpen.category === group.name ? "⌄" : "›"}</span></button>
+          <div class="service-options ${visitNeedOpen.category === group.name ? "open" : ""}">
+            ${group.items.map(item => socialAidServiceCheckHtml(group.name, item)).join("")}
+          </div>
+        </section>`).join("")}</div>`;
+    }
+
+    function socialAidServiceCheckHtml(category, item) {
+      const value = `${category}-${item}`;
+      return `<label class="check"><input type="checkbox" value="${value}" ${visitState.services.includes(value) ? "checked" : ""} onchange="toggleVisitItem('services', this)"><div><b>${item}</b><span>纳入本次社会救助服务记录</span></div></label>`;
+    }
+
+    function selectedSocialAidCount(group) {
+      return group.items.filter(item => visitState.services.includes(`${group.name}-${item}`)).length;
+    }
+
+    function socialAidSelectedGroups() {
+      return [
+        { name: "助餐", photo: "aidMealPhoto" },
+        { name: "助行", photo: "aidWalkPhoto" },
+        { name: "助洁/助浴", photo: "aidCleanPhoto" },
+        { name: "助医", photo: "aidMedicalPhoto" },
+        { name: "助老", photo: "aidOldPhoto" },
+        { name: "助容", photo: "aidGroomPhoto" }
+      ].filter(group => visitState.services.some(item => item.startsWith(`${group.name}-`)));
+    }
+
+    function socialAidPhotoSection(group) {
+      const selected = visitState.services.filter(item => item.startsWith(`${group.name}-`)).map(item => item.replace(`${group.name}-`, ""));
+      return healthSection(String(socialAidSelectedGroups().findIndex(item => item.name === group.name) + 2), `${group.name}服务记录`, `已选：${selected.join("、")}`, `
+        <div class="confirm">请上传${group.name}服务过程照片，证明本次服务已实际完成。</div>
+        <div class="photo-grid">${visitPhotoSlots(group.photo, 1, `${group.name}服务照片`)}</div>
+      `);
+    }
+
+    function selectedNeedCount(group) {
+      return group.items.filter(item => visitState.serviceNeeds.includes(`${group.name}-${item}`)).length;
+    }
+
+    function needCheckHtml(category, item) {
+      const value = `${category}-${item}`;
+      return `<label class="check"><input type="checkbox" value="${value}" ${visitState.serviceNeeds.includes(value) ? "checked" : ""} onchange="toggleVisitNeed(this)"><div><b>${item}</b><span>纳入后续服务线索</span></div></label>`;
+    }
+
+    function stockSection() {
+      const items = ["大米", "面粉", "食用油", "煤气", "调味品", "鸡蛋", "蔬菜", "水果"];
+      return `<div class="stock-card">
+        <div class="stock-title">家中余量情况</div>
+        ${items.map(item => {
+          const hasValue = `家中余量-${item}-还有`;
+          const needValue = `家中余量-${item}-要买`;
+          return `<div class="stock-row">
+            <div class="stock-name">${item}</div>
+            <div class="stock-actions">
+              <button class="${visitState.life.includes(hasValue) ? "active" : ""}" onclick="toggleChoice('life','家中余量-${item}','还有',true)">还有</button>
+              <button class="${visitState.life.includes(needValue) ? "active" : ""}" onclick="toggleChoice('life','家中余量-${item}','要买',true)">要买</button>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>`;
+    }
+
+    function toggleChoice(type, title, option, single) {
+      const arr = visitState[type];
+      const value = `${title}-${option}`;
+      if (single) {
+        for (let i = arr.length - 1; i >= 0; i -= 1) {
+          if (arr[i].startsWith(`${title}-`)) arr.splice(i, 1);
+        }
+        arr.push(value);
+      } else {
+        const index = arr.indexOf(value);
+        if (index >= 0) arr.splice(index, 1);
+        else arr.push(value);
+      }
+      renderFlow();
+    }
+
+    function toggleVisitItem(type, input) {
+      const arr = visitState[type];
+      if (input.checked && !arr.includes(input.value)) arr.push(input.value);
+      if (!input.checked) {
+        const index = arr.indexOf(input.value);
+        if (index >= 0) arr.splice(index, 1);
+      }
+      renderFlow();
+    }
+
+    function toggleAidOption(input) {
+      const arr = visitState.health;
+      if (input.checked && !arr.includes(input.value)) arr.push(input.value);
+      if (!input.checked) {
+        const index = arr.indexOf(input.value);
+        if (index >= 0) arr.splice(index, 1);
+      }
+      renderFlow();
+    }
+
+    function toggleVisitTag(type, value) {
+      const arr = visitState[type];
+      const index = arr.indexOf(value);
+      if (index >= 0) arr.splice(index, 1);
+      else arr.push(value);
+      renderFlow();
+    }
+
+    function toggleNeedCategory(category) {
+      visitNeedOpen.category = visitNeedOpen.category === category ? "" : category;
+      renderFlow();
+    }
+
+    function toggleVisitNeed(input) {
+      const value = input.value;
+      const index = visitState.serviceNeeds.indexOf(value);
+      if (input.checked && index < 0) visitState.serviceNeeds.push(value);
+      if (!input.checked && index >= 0) visitState.serviceNeeds.splice(index, 1);
+      renderFlow();
+    }
+
+    function takeVisitPhoto(type, max = 1) {
+      visitState[type] = Math.min(max, visitState[type] + 1);
+      renderFlow();
+      toast("已通过今日水印相机上传");
+    }
+
+    function takeVisitVideo(type) {
+      visitState[type] = Math.min(1, visitState[type] + 1);
+      renderFlow();
+      toast("视频已上传");
+    }
+
+    function takeAidPhoto(key) {
+      visitState.aidTaskPhotos[key] = 1;
+      renderFlow();
+      toast("已上传服务前图片");
+    }
+
+    function requireVisitPhoto() {
+      if (visitState.photos < 1) return toast("请上传到达打卡照片");
+      nextStep();
+    }
+
+    function requireSocialAidCheckin() {
+      if (visitState.elderPhoto < 1) return toast("请上传老人本人照片");
+      if (visitState.photos < 1) return toast("请上传与老人合拍照片");
+      nextStep();
+    }
+
+    function requireVisitList(type, message) {
+      if (!visitState[type].length) return toast(message);
+      nextStep();
+    }
+
+    function requireVisitServices() {
+      if (!visitState.services.length) return toast("请至少选择一项探访内容");
+      if (visitState.servicePhoto < 1) return toast("请上传服务中照片");
+      nextStep();
+    }
+
+    function requireSocialAidServices() {
+      if (!visitState.services.length) return toast("请至少选择一项社会救助服务内容");
+      nextStep();
+    }
+
+    function requireVisitHealth() {
+      if (!visitState.health.length || !visitState.life.length) return toast("请完善健康和生活情况");
+      if (visitState.medPhotos < 2) return toast("请上传用药和健康照片2张");
+      if (visitState.abilityPhotos < 2) return toast("请上传基本能力照片2张");
+      if (visitState.habitPhotos < 2) return toast("请上传生活习惯照片2张");
+      if (visitState.homePhotos < 2) return toast("请上传居家环境照片2张");
+      nextStep();
+    }
+
+    function requireSocialAidHealth() {
+      if (!visitState.health.length) return toast("请记录健康检测情况");
+      if (visitState.aidHealthPhoto < 1) return toast("请上传健康检测照片");
+      const selectedTasks = selectedSocialAidTasks();
+      for (const task of selectedTasks) {
+        if (!visitState.aidTaskPhotos[task.key]) return toast(`请上传${task.name}图片`);
+      }
+      nextStep();
+    }
+
+    function selectedSocialAidTasks() {
+      return socialAidCatalog.flatMap(section => section.tasks).filter(task => visitState.health.some(item => item.startsWith(`${task.key}-`)));
+    }
+
+    function finishVisitFlow(ok) {
+      if (!ok) {
+        step = 1;
+        renderFlow();
+        return;
+      }
+      toast(`${activeOrder.service}记录已提交`);
+      showPage("servicePage");
+    }
+
+    function selectedCount(group) {
+      return group.l2.reduce((sum, sub) => sum + sub.items.filter(item => formState.services.includes(`${group.l1}-${sub.name}-${item}`)).length, 0);
+    }
+    function toggleL1(name) {
+      openState.l1 = openState.l1 === name ? "" : name;
+      const group = serviceCatalog.find(item => item.l1 === openState.l1);
+      openState.l2 = group ? group.l2[0].name : "";
+      renderFlow();
+    }
+    function toggleL2(l1, name) {
+      openState.l1 = l1;
+      openState.l2 = openState.l2 === name ? "" : name;
+      renderFlow();
+    }
+    function requireServices() {
+      if (!formState.services.length) return toast("请至少选择一项服务内容");
+      nextStep();
+    }
+    function requireObservations() {
+      if (formState.observations.length < 3) return toast("请至少勾选 3 项上门情况");
+      nextStep();
+    }
+    function selectStandard(btn, value) {
+      formState.standard = value;
+      document.querySelectorAll(".standard button").forEach(item => item.classList.remove("active"));
+      btn.classList.add("active");
+    }
+    function requireStandard() {
+      if (!formState.standard) return toast("请选择服务质量标准");
+      nextStep();
+    }
+    function requirePhotos(type, count) {
+      if (formState[type] < count) return toast(`请上传${count}张照片`);
+      nextStep();
+    }
+    function setSatisfaction(score) {
+      formState.satisfactionScore = score;
+      renderFlow();
+    }
+    function toggleSatisfactionTag(tag) {
+      const index = formState.satisfactionTags.indexOf(tag);
+      if (index >= 0) formState.satisfactionTags.splice(index, 1);
+      else formState.satisfactionTags.push(tag);
+      renderFlow();
+    }
+    function toggleHealthAdvice(tag) {
+      const index = formState.healthAdvice.indexOf(tag);
+      if (index >= 0) formState.healthAdvice.splice(index, 1);
+      else formState.healthAdvice.push(tag);
+      renderFlow();
+    }
+    function toggleExceptionTag(tag) {
+      if (tag === "无异常") {
+        formState.exceptionTags = ["无异常"];
+        formState.exceptionText = "";
+        renderFlow();
+        return;
+      }
+      formState.exceptionTags = formState.exceptionTags.filter(item => item !== "无异常");
+      const index = formState.exceptionTags.indexOf(tag);
+      if (index >= 0) formState.exceptionTags.splice(index, 1);
+      else formState.exceptionTags.push(tag);
+      renderFlow();
+    }
+    function formatServices() {
+      return formState.services.map(item => item.split("-").join(" / ")).join("、") || "未选择";
+    }
+    function startService() {
+      activeOrder.status = "doing";
+      activeOrder.evidence = "服务已开始，请上传服务中和服务后材料";
+      toast("服务已开始");
+      nextStep();
+    }
+    function requireAllMaterials() {
+      const hasExceptionNote = formState.exceptionTags.includes("无异常") || formState.exceptionText.trim().length > 0;
+      if (formState.middle < 2 || formState.after < 2 || formState.confirm < 1 || formState.gift < 1 || formState.giftVideo < 1 || formState.healthAdvice.length < 1 || formState.exceptionTags.length < 1 || !hasExceptionNote || formState.satisfactionScore < 1 || formState.satisfactionTags.length < 1 || formState.evaluateVideo < 1) {
+        activeOrder.status = "fix";
+        activeOrder.evidence = "材料不完整：服务照片、送礼材料、确认单、健康建议、异常说明、满意度评价和评价视频均为必填";
+        return nextStep();
+      }
+      nextStep();
+    }
+    function takePhoto(type, max) {
+      formState[type] = Math.min(max, formState[type] + 1);
+      renderFlow();
+      toast("已上传材料");
+    }
+    function finishFlow(ok) {
+      if (!ok) {
+        step = 5;
+        renderFlow();
+        return;
+      }
+      activeOrder.status = "done";
+      activeOrder.evidence = "服务内容、上门情况、照片、送礼材料、确认单、健康建议、异常说明、满意度评价和评价视频完整，已提交审核";
+      currentStatus = "done";
+      syncTabs();
+      showPage("workPage");
+      renderOrders();
+      toast("已提交审核");
+    }
+    function nextStep() {
+      step = Math.min(activeOrder.type === "visitCare" || activeOrder.type === "socialAid" ? 5 : 7, step + 1);
+      renderFlow();
+    }
+    function showPage(id) {
+      document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.querySelectorAll(".nav").forEach(btn => btn.classList.toggle("active", btn.dataset.page === id));
+      document.querySelector(".bottom").style.display = ["servicePage", "workPage", "messagePage", "minePage"].includes(id) ? "grid" : "none";
+      if (id === "workPage") renderOrders();
+    }
+    function syncTabs() {
+      document.querySelectorAll(".tab").forEach(btn => btn.classList.toggle("active", btn.dataset.status === currentStatus));
+    }
+    function toast(text) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1500);
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
+      currentStatus = btn.dataset.status;
+      syncTabs();
+      renderOrders();
+    }));
+    document.querySelectorAll(".nav").forEach(btn => btn.addEventListener("click", () => showPage(btn.dataset.page)));
+
+    renderServices();
+    renderMessages();
+    renderMine();
+    renderOrders();
+  </script>
+</body>
+</html>
